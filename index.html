@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulateur BVMAC - Portefeuille à Fort Dividende</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 30px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 20px;
+        }
+        
+        h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.5);
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .results {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+        }
+        
+        .result-item {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        
+        .result-label {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 0.9em;
+            text-transform: uppercase;
+        }
+        
+        .result-value {
+            font-size: 1.8em;
+            color: #333;
+            font-weight: 700;
+        }
+        
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+            border: 2px solid #667eea;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📈 Simulateur BVMAC</h1>
+            <p class="subtitle">Portefeuille à Fort Dividende</p>
+        </header>
+        
+        <div class="content">
+            <div class="section">
+                <h2>💰 Paramètres du Portefeuille</h2>
+                
+                <div class="form-group">
+                    <label for="investmentAmount">Montant d'investissement initial (DH)</label>
+                    <input type="number" id="investmentAmount" value="100000" min="1000" step="1000">
+                </div>
+                
+                <div class="form-group">
+                    <label for="annualDividend">Rendement en dividende annuel (%)</label>
+                    <input type="number" id="annualDividend" value="5" min="0" max="100" step="0.1">
+                </div>
+                
+                <div class="form-group">
+                    <label for="yearlyContribution">Contribution annuelle (DH)</label>
+                    <input type="number" id="yearlyContribution" value="10000" min="0" step="1000">
+                </div>
+                
+                <div class="form-group">
+                    <label for="investmentYears">Période d'investissement (années)</label>
+                    <input type="number" id="investmentYears" value="30" min="1" max="50">
+                </div>
+                
+                <div class="form-group">
+                    <label for="reinvestment">Réinvestissement des dividendes</label>
+                    <select id="reinvestment">
+                        <option value="yes">✓ Oui (recommandé)</option>
+                        <option value="no">✗ Non</option>
+                    </select>
+                </div>
+                
+                <button onclick="calculatePortfolio()">Calculer la Simulation</button>
+            </div>
+            
+            <div class="section">
+                <h2>📊 Résultats</h2>
+                
+                <div id="results" class="results" style="display:none;">
+                    <div class="result-item">
+                        <div class="result-label">Montant Final</div>
+                        <div class="result-value" id="finalAmount">0 DH</div>
+                    </div>
+                    
+                    <div class="result-item">
+                        <div class="result-label">Gain Total</div>
+                        <div class="result-value" id="totalGain">0 DH</div>
+                    </div>
+                    
+                    <div class="result-item">
+                        <div class="result-label">Retour sur Investissement</div>
+                        <div class="result-value" id="roiPercentage">0%</div>
+                    </div>
+                    
+                    <div class="result-item">
+                        <div class="result-label">Dividendes Totaux Reçus</div>
+                        <div class="result-value" id="totalDividends">0 DH</div>
+                    </div>
+                    
+                    <div class="result-item">
+                        <div class="result-label">Montant Investi</div>
+                        <div class="result-value" id="totalInvested">0 DH</div>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; color: #999; padding: 30px;">
+                    Remplissez les paramètres et cliquez sur "Calculer" pour voir les résultats
+                </div>
+            </div>
+        </div>
+        
+        <div class="chart-container" id="chartContainer" style="display:none;">
+            <h2>📈 Évolution du Portefeuille</h2>
+            <canvas id="portfolioChart"></canvas>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        let chart = null;
+        
+        function calculatePortfolio() {
+            const investmentAmount = parseFloat(document.getElementById('investmentAmount').value);
+            const annualDividend = parseFloat(document.getElementById('annualDividend').value);
+            const yearlyContribution = parseFloat(document.getElementById('yearlyContribution').value);
+            const investmentYears = parseInt(document.getElementById('investmentYears').value);
+            const reinvestment = document.getElementById('reinvestment').value === 'yes';
+            
+            let portfolio = investmentAmount;
+            let totalInvested = investmentAmount;
+            let totalDividends = 0;
+            const yearlyValues = [investmentAmount];
+            
+            for (let year = 1; year <= investmentYears; year++) {
+                // Add yearly contribution
+                portfolio += yearlyContribution;
+                totalInvested += yearlyContribution;
+                
+                // Calculate dividends
+                const yearDividends = portfolio * (annualDividend / 100);
+                totalDividends += yearDividends;
+                
+                // Reinvest dividends if selected
+                if (reinvestment) {
+                    portfolio += yearDividends;
+                }
+                
+                yearlyValues.push(portfolio);
+            }
+            
+            const finalAmount = portfolio;
+            const totalGain = finalAmount - totalInvested;
+            const roiPercentage = ((totalGain / totalInvested) * 100).toFixed(2);
+            
+            // Display results
+            document.getElementById('finalAmount').textContent = formatCurrency(finalAmount);
+            document.getElementById('totalGain').textContent = formatCurrency(totalGain);
+            document.getElementById('roiPercentage').textContent = roiPercentage + '%';
+            document.getElementById('totalDividends').textContent = formatCurrency(totalDividends);
+            document.getElementById('totalInvested').textContent = formatCurrency(totalInvested);
+            
+            document.getElementById('results').style.display = 'block';
+            
+            // Update chart
+            updateChart(yearlyValues, investmentYears);
+        }
+        
+        function updateChart(yearlyValues, investmentYears) {
+            const ctx = document.getElementById('portfolioChart');
+            const labels = Array.from({length: investmentYears + 1}, (_, i) => 'An ' + i);
+            
+            if (chart) {
+                chart.destroy();
+            }
+            
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Valeur du Portefeuille (DH)',
+                        data: yearlyValues,
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 4,
+                        pointBackgroundColor: '#667eea',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            labels: {
+                                font: { size: 12 }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Valeur (DH)'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Années'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            document.getElementById('chartContainer').style.display = 'block';
+        }
+        
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('fr-FR', {
+                style: 'currency',
+                currency: 'MAD',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(value);
+        }
+        
+        // Calculate on page load
+        window.addEventListener('load', () => {
+            calculatePortfolio();
+        });
+    </script>
+</body>
+</html>
