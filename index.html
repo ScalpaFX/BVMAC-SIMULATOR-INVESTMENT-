@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="ScalpaFx _ESSANA NOMO">
     <title>Simulateur BVMAC - Portefeuille à Fort Dividende</title>
+    <link rel="stylesheet" href="assets/css/design.css">
     <style>
         * {
             margin: 0;
@@ -166,7 +168,7 @@
                 <h2>💰 Paramètres du Portefeuille</h2>
                 
                 <div class="form-group">
-                    <label for="investmentAmount">Montant d'investissement initial (DH)</label>
+                    <label for="investmentAmount">Montant d'investissement initial (Fcfa)</label>
                     <input type="number" id="investmentAmount" value="100000" min="1000" step="1000">
                 </div>
                 
@@ -176,7 +178,7 @@
                 </div>
                 
                 <div class="form-group">
-                    <label for="yearlyContribution">Contribution annuelle (DH)</label>
+                    <label for="yearlyContribution">Contribution annuelle (Fcfa)</label>
                     <input type="number" id="yearlyContribution" value="10000" min="0" step="1000">
                 </div>
                 
@@ -202,12 +204,12 @@
                 <div id="results" class="results" style="display:none;">
                     <div class="result-item">
                         <div class="result-label">Montant Final</div>
-                        <div class="result-value" id="finalAmount">0 DH</div>
+                        <div class="result-value amount" id="finalAmount" data-value="0">0 Fcfa</div>
                     </div>
                     
                     <div class="result-item">
                         <div class="result-label">Gain Total</div>
-                        <div class="result-value" id="totalGain">0 DH</div>
+                        <div class="result-value amount" id="totalGain" data-value="0">0 Fcfa</div>
                     </div>
                     
                     <div class="result-item">
@@ -217,12 +219,12 @@
                     
                     <div class="result-item">
                         <div class="result-label">Dividendes Totaux Reçus</div>
-                        <div class="result-value" id="totalDividends">0 DH</div>
+                        <div class="result-value amount" id="totalDividends" data-value="0">0 Fcfa</div>
                     </div>
                     
                     <div class="result-item">
                         <div class="result-label">Montant Investi</div>
-                        <div class="result-value" id="totalInvested">0 DH</div>
+                        <div class="result-value amount" id="totalInvested" data-value="0">0 Fcfa</div>
                     </div>
                 </div>
                 
@@ -238,11 +240,19 @@
         </div>
     </div>
     
+    <footer class="site-footer">
+        <div class="container">
+            <p>© <span id="year"></span> ScalpaFx _ESSANA NOMO — Simulateur BVMAC</p>
+        </div>
+    </footer>
+    
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script>
+    <script type="module">
+        import { formatFcfa } from './assets/js/currency.js';
+        
         let chart = null;
         
-        function calculatePortfolio() {
+        window.calculatePortfolio = function() {
             const investmentAmount = parseFloat(document.getElementById('investmentAmount').value);
             const annualDividend = parseFloat(document.getElementById('annualDividend').value);
             const yearlyContribution = parseFloat(document.getElementById('yearlyContribution').value);
@@ -275,18 +285,26 @@
             const totalGain = finalAmount - totalInvested;
             const roiPercentage = ((totalGain / totalInvested) * 100).toFixed(2);
             
-            // Display results
-            document.getElementById('finalAmount').textContent = formatCurrency(finalAmount);
-            document.getElementById('totalGain').textContent = formatCurrency(totalGain);
+            // Display results with Fcfa format
+            document.getElementById('finalAmount').textContent = formatFcfa(finalAmount);
+            document.getElementById('finalAmount').dataset.value = finalAmount;
+            
+            document.getElementById('totalGain').textContent = formatFcfa(totalGain);
+            document.getElementById('totalGain').dataset.value = totalGain;
+            
             document.getElementById('roiPercentage').textContent = roiPercentage + '%';
-            document.getElementById('totalDividends').textContent = formatCurrency(totalDividends);
-            document.getElementById('totalInvested').textContent = formatCurrency(totalInvested);
+            
+            document.getElementById('totalDividends').textContent = formatFcfa(totalDividends);
+            document.getElementById('totalDividends').dataset.value = totalDividends;
+            
+            document.getElementById('totalInvested').textContent = formatFcfa(totalInvested);
+            document.getElementById('totalInvested').dataset.value = totalInvested;
             
             document.getElementById('results').style.display = 'block';
             
             // Update chart
             updateChart(yearlyValues, investmentYears);
-        }
+        };
         
         function updateChart(yearlyValues, investmentYears) {
             const ctx = document.getElementById('portfolioChart');
@@ -301,7 +319,7 @@
                 data: {
                     labels: labels,
                     datasets: [{
-                        label: 'Valeur du Portefeuille (DH)',
+                        label: 'Valeur du Portefeuille (Fcfa)',
                         data: yearlyValues,
                         borderColor: '#667eea',
                         backgroundColor: 'rgba(102, 126, 234, 0.1)',
@@ -330,7 +348,7 @@
                             beginAtZero: true,
                             title: {
                                 display: true,
-                                text: 'Valeur (DH)'
+                                text: 'Valeur (Fcfa)'
                             }
                         },
                         x: {
@@ -346,18 +364,12 @@
             document.getElementById('chartContainer').style.display = 'block';
         }
         
-        function formatCurrency(value) {
-            return new Intl.NumberFormat('fr-FR', {
-                style: 'currency',
-                currency: 'MAD',
-                minimumFractionDigits: 0,
-                maximumFractionDigits: 0
-            }).format(value);
-        }
+        // Set year in footer
+        document.getElementById('year').textContent = new Date().getFullYear();
         
         // Calculate on page load
         window.addEventListener('load', () => {
-            calculatePortfolio();
+            window.calculatePortfolio();
         });
     </script>
 </body>
